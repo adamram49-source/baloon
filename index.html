@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>משחק בלוני זמן</title>
+<style>
+  body { margin:0; overflow:hidden; background:#87CEEB; font-family:sans-serif; }
+  .balloon {
+    position: absolute;
+    width: 60px;
+    height: 80px;
+    background: red;
+    border-radius: 50% 50% 50% 50%;
+    color: white;
+    font-size: 24px;
+    text-align: center;
+    line-height: 80px;
+    cursor: pointer;
+    user-select: none;
+  }
+  #score {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    font-size: 24px;
+    color: black;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+<div id="score">Score: 0</div>
+<script>
+let score = 0;
+
+function createBalloon() {
+  const balloon = document.createElement('div');
+  balloon.className = 'balloon';
+  balloon.textContent = Math.floor(Math.random() * 9) + 1;
+  balloon.style.left = Math.random() * (window.innerWidth - 60) + 'px';
+  balloon.style.top = '-100px';
+  document.body.appendChild(balloon);
+
+  let speed = 1 + Math.random() * 3;
+  function fall() {
+    let top = parseFloat(balloon.style.top);
+    if (top < window.innerHeight) {
+      balloon.style.top = top + speed + 'px';
+      requestAnimationFrame(fall);
+    } else {
+      balloon.remove();
+    }
+  }
+  fall();
+
+  balloon.addEventListener('click', () => {
+    const balloons = Array.from(document.getElementsByClassName('balloon'));
+    const numbers = balloons.map(b => parseInt(b.textContent));
+    const minNumber = Math.min(...numbers);
+    if (parseInt(balloon.textContent) === minNumber) {
+      score++;
+    } else {
+      score--;
+    }
+    document.getElementById('score').textContent = 'Score: ' + score;
+    balloon.remove();
+  });
+}
+
+// כל חצי שנייה יוצרים בלון חדש
+setInterval(createBalloon, 500);
+</script>
+</body>
+</html>
